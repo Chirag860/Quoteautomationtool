@@ -5,7 +5,7 @@ import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Textarea } from './ui/textarea';
-import { Plus, Trash2, Settings } from 'lucide-react';
+import { Plus, Trash2, Settings, Upload } from 'lucide-react';
 import { PartSpecification } from '../App';
 import { toast } from 'sonner@2.0.3';
 import {
@@ -16,6 +16,11 @@ import {
   DialogTitle,
   DialogTrigger,
 } from './ui/dialog';
+import { CADFileUpload } from './CADFileUpload';
+import { CADFileData } from '../utils/cadParser';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
+import { CADExamples } from './CADExamples';
+import { CADUploadHelp } from './CADUploadHelp';
 
 interface PartsSpecificationProps {
   parts: PartSpecification[];
@@ -66,6 +71,7 @@ export function PartsSpecification({ parts, onPartsChange, quoteSettings, onSett
     tolerance: 'standard',
     notes: '',
   });
+  const [activeInputTab, setActiveInputTab] = useState('manual');
 
   const calculatePartPrice = (part: Partial<PartSpecification>) => {
     if (!part.material || !part.quantity || !part.dimensions) return 0;
@@ -117,6 +123,7 @@ export function PartsSpecification({ parts, onPartsChange, quoteSettings, onSett
       tolerance: 'standard',
       notes: '',
     });
+    setCadImported(false);
   };
 
   const handleRemovePart = (partId: string) => {
@@ -133,6 +140,19 @@ export function PartsSpecification({ parts, onPartsChange, quoteSettings, onSett
       ...prev,
       dimensions: { ...prev.dimensions!, [field]: value },
     }));
+  };
+
+  const [cadImported, setCadImported] = useState(false);
+
+  const handleCADFileProcessed = (cadData: CADFileData) => {
+    setCurrentPart(prev => ({
+      ...prev,
+      partName: prev.partName || cadData.fileName.replace(/\.[^/.]+$/, ''),
+      dimensions: cadData.dimensions,
+    }));
+    setCadImported(true);
+    setActiveInputTab('manual'); // Switch to manual tab to show imported data
+    toast.success(`Dimensions extracted: ${cadData.dimensions.length} × ${cadData.dimensions.width} × ${cadData.dimensions.height} ${cadData.dimensions.unit}`);
   };
 
   return (
@@ -193,6 +213,37 @@ export function PartsSpecification({ parts, onPartsChange, quoteSettings, onSett
           <CardTitle>Add Part</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
+          <Tabs value={activeInputTab} onValueChange={setActiveInputTab} className="w-full">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="manual">Manual Entry</TabsTrigger>
+              <TabsTrigger value="cad" className="gap-2">
+                <Upload className="w-4 h-4" />
+                Upload CAD File
+                <span className="ml-1 px-1.5 py-0.5 bg-blue-600 text-white text-xs rounded">New</span>
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="cad" className="mt-4 space-y-4">
+              <CADFileUpload onFileProcessed={handleCADFileProcessed} />
+              <CADUploadHelp />
+              <CADExamples />
+            </TabsContent>
+
+            <TabsContent value="manual" className="mt-4 space-y-4">
+          {cadImported && (
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 flex items-start gap-2">
+              <div className="flex-shrink-0 mt-0.5">
+                <svg className="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+              </div>
+              <div className="flex-1">
+                <p className="text-sm text-blue-900">
+                  <strong>CAD dimensions imported!</strong> Part name and dimensions have been populated from your CAD file. You can still adjust any values before adding to the quote.
+                </p>
+              </div>
+            </div>
+          )}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="partName">Part Name *</Label>
@@ -338,6 +389,8 @@ export function PartsSpecification({ parts, onPartsChange, quoteSettings, onSett
             <Plus className="w-4 h-4 mr-2" />
             Add Part to Quote
           </Button>
+            </TabsContent>
+          </Tabs>
         </CardContent>
       </Card>
 
