@@ -6,7 +6,7 @@ import { PartsSpecification } from './PartsSpecification';
 import { QuotePreview } from './QuotePreview';
 import { Quote, PartSpecification } from '../App';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
-import { toast } from 'sonner@2.0.3';
+import { toast } from 'sonner';
 
 interface QuoteBuilderProps {
   onSave: (quote: Quote) => void;

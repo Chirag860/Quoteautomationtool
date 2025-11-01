@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Textarea } from './ui/textarea';
 import { Plus, Trash2, Settings, Upload } from 'lucide-react';
 import { PartSpecification } from '../App';
-import { toast } from 'sonner@2.0.3';
+import { toast } from 'sonner';
 import {
   Dialog,
   DialogContent,
@@ -73,8 +73,10 @@ export function PartsSpecification({ parts, onPartsChange, quoteSettings, onSett
   });
   const [activeInputTab, setActiveInputTab] = useState('manual');
 
-  const calculatePartPrice = (part: Partial<PartSpecification>) => {
-    if (!part.material || !part.quantity || !part.dimensions) return 0;
+  const calculatePartPrice = (part: Partial<PartSpecification>): { unitPrice: number; totalPrice: number } => {
+    if (!part.material || !part.quantity || !part.dimensions) {
+      return { unitPrice: 0, totalPrice: 0 };
+    }
 
     const volume = (part.dimensions.length || 0) * (part.dimensions.width || 0) * (part.dimensions.height || 0);
     const volumeInCm3 = part.dimensions.unit === 'mm' ? volume / 1000 : volume;

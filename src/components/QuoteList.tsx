@@ -28,7 +28,7 @@ import {
 import { Quote } from '../App';
 import { Eye, Trash2, Search, Download } from 'lucide-react';
 import { QuotePreview } from './QuotePreview';
-import { toast } from 'sonner@2.0.3';
+import { toast } from 'sonner';
 
 interface QuoteListProps {
   quotes: Quote[];

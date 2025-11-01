@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/
 import { Button } from './ui/button';
 import { Label } from './ui/label';
 import { Upload, FileIcon, X, CheckCircle } from 'lucide-react';
-import { toast } from 'sonner@2.0.3';
+import { toast } from 'sonner';
 import { parseCADFile, CADFileData } from '../utils/cadParser';
 import { validateCADFile, validateDimensions, estimateProcessingTime } from '../utils/cadValidation';
 
