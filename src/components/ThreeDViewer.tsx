@@ -1,6 +1,6 @@
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, Stage } from '@react-three/drei';
-import { Suspense, useMemo } from 'react';
+import { Suspense } from 'react';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader';
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader';
 import { useLoader } from '@react-three/fiber';
@@ -12,7 +12,7 @@ interface ThreeDViewerProps {
     color?: string;
 }
 
-function Model({ fileUrl, format, color = '#3b82f6' }: ThreeDViewerProps) {
+function Model({ fileUrl, format, color = '#ff6b35' }: ThreeDViewerProps) {
     // Use appropriate loader based on format
     // We use useMemo to avoid re-running logic unnecessarily, but useLoader handles caching
 
@@ -38,7 +38,7 @@ function Model({ fileUrl, format, color = '#3b82f6' }: ThreeDViewerProps) {
             const obj = useLoader(OBJLoader, fileUrl);
             model = <primitive object={obj} scale={1} />;
             // Apply material to all children
-            obj.traverse((child) => {
+            obj.traverse((child: THREE.Object3D) => {
                 if (child instanceof THREE.Mesh) {
                     child.material = new THREE.MeshStandardMaterial({
                         color: color,
@@ -68,23 +68,28 @@ export function ThreeDViewer({ fileUrl, format, color }: ThreeDViewerProps) {
 
     if (!isSupported) {
         return (
-            <div className="flex items-center justify-center h-64 bg-gray-100 rounded-lg border border-gray-200 text-gray-500">
+            <div className="flex items-center justify-center h-[50vh] bg-gray-100 rounded-lg border border-gray-200 text-gray-500 shadow-lg">
                 3D Preview not available for this format
             </div>
         );
     }
 
     return (
-        <div className="h-64 w-full bg-gray-50 rounded-lg border border-gray-200 overflow-hidden relative">
-            <div className="absolute top-2 right-2 z-10 bg-white/80 backdrop-blur px-2 py-1 rounded text-xs font-medium text-gray-600">
-                Interactive 3D Preview
+        <div className="h-[50vh] w-full bg-gradient-to-br from-gray-800 to-gray-900 rounded-lg border border-gray-700 overflow-hidden relative shadow-lg">
+            <div className="absolute top-2 right-2 z-10 bg-black/50 backdrop-blur px-3 py-1.5 rounded text-xs font-medium text-white border border-gray-600">
+                🎨 Interactive 3D Preview
             </div>
-            <Canvas shadows dpr={[1, 2]} camera={{ position: [0, 0, 150], fov: 50 }}>
+            <Canvas shadows dpr={[1, 2]} camera={{ position: [0, 0, 5], fov: 50 }}>
                 <Suspense fallback={null}>
-                    <Stage environment="city" intensity={0.6}>
+                    <Stage
+                        environment="city"
+                        intensity={0.6}
+                        adjustCamera={1.5}
+                        center={{ disable: false }}
+                    >
                         <Model fileUrl={fileUrl} format={format} color={color} />
                     </Stage>
-                    <OrbitControls autoRotate autoRotateSpeed={1} makeDefault />
+                    <OrbitControls autoRotate autoRotateSpeed={0.5} makeDefault enableDamping dampingFactor={0.05} />
                 </Suspense>
             </Canvas>
         </div>

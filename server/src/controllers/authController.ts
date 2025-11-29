@@ -88,10 +88,12 @@ export const register = async (req: Request, res: Response) => {
         });
     } catch (error: any) {
         logger.error('Registration error', error);
+        console.error('Full registration error:', JSON.stringify(error, Object.getOwnPropertyNames(error), 2));
         res.status(500).json({
             success: false,
             message: 'Registration failed',
-            error: process.env.NODE_ENV === 'development' ? error.message : undefined,
+            error: error.message || 'Unknown error',
+            details: error
         });
     }
 };

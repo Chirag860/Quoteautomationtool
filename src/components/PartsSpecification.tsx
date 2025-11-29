@@ -114,6 +114,10 @@ export function PartsSpecification({ parts, onPartsChange, quoteSettings, onSett
       method: 'cnc-milling',
       notes: '',
       complexity: 1,
+      volume: undefined,
+      surfaceArea: undefined,
+      cadFileUrl: undefined,
+      cadFormat: undefined,
     });
     setCadImported(false);
     setPriceBreakdown(null);
@@ -251,6 +255,7 @@ export function PartsSpecification({ parts, onPartsChange, quoteSettings, onSett
                     <div className="mb-4">
                       <Label className="mb-2 block">3D Preview</Label>
                       <ThreeDViewer
+                        key={currentPart.cadFileUrl}
                         fileUrl={currentPart.cadFileUrl}
                         format={currentPart.cadFormat || 'stl'}
                       />

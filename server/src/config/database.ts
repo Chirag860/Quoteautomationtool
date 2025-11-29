@@ -11,8 +11,9 @@ const pool = new Pool({
     user: process.env.DB_USER || 'postgres',
     password: process.env.DB_PASSWORD,
     max: 20, // Maximum number of clients in the pool
-    idleTimeoutMillis: 30000,
-    connectionTimeoutMillis: 2000,
+    idleTimeoutMillis: 60000, // Increased for Supabase
+    connectionTimeoutMillis: 30000, // Increased from 2000ms for Supabase
+    ssl: process.env.DB_HOST?.includes('supabase.co') ? { rejectUnauthorized: false } : false,
 });
 
 // Test database connection
