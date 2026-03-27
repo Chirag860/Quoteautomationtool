@@ -25,10 +25,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from './ui/select';
-import { Quote } from '../App';
 import { Eye, Trash2, Search, Download } from 'lucide-react';
 import { QuotePreview } from './QuotePreview';
 import { toast } from 'sonner';
+import type { Quote } from '../types/quote';
 
 interface QuoteListProps {
   quotes: Quote[];

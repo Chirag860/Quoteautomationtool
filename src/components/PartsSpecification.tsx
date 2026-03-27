@@ -6,7 +6,6 @@ import { Label } from './ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Textarea } from './ui/textarea';
 import { Plus, Trash2, Settings, Upload, Calculator } from 'lucide-react';
-import { PartSpecification } from './MainApp';
 import { toast } from 'sonner';
 import {
   Dialog,
@@ -24,16 +23,13 @@ import { CADUploadHelp } from './CADUploadHelp';
 import { calculatePartPrice, MANUFACTURING_METHODS, PriceBreakdown as PriceBreakdownType } from '../utils/pricingUtils';
 import { ThreeDViewer } from './ThreeDViewer';
 import { PriceBreakdown } from './PriceBreakdown';
+import type { PartSpecification, QuoteSettings } from '../types/quote';
 
 interface PartsSpecificationProps {
   parts: PartSpecification[];
   onPartsChange: (parts: PartSpecification[]) => void;
-  quoteSettings: {
-    taxRate: number;
-    shippingCost: number;
-    notes: string;
-  };
-  onSettingsChange: (settings: { taxRate: number; shippingCost: number; notes: string }) => void;
+  quoteSettings: QuoteSettings;
+  onSettingsChange: (settings: QuoteSettings) => void;
 }
 
 export function PartsSpecification({ parts, onPartsChange, quoteSettings, onSettingsChange }: PartsSpecificationProps) {
@@ -93,6 +89,16 @@ export function PartsSpecification({ parts, onPartsChange, quoteSettings, onSett
       volume: currentPart.volume,
       surfaceArea: currentPart.surfaceArea,
       complexity: currentPart.complexity,
+      cadMetadata: currentPart.cadMetadata || (currentPart.cadFileUrl || currentPart.cadFormat || currentPart.volume || currentPart.surfaceArea || currentPart.complexity
+        ? {
+            fileUrl: currentPart.cadFileUrl,
+            format: currentPart.cadFormat,
+            volume: currentPart.volume,
+            surfaceArea: currentPart.surfaceArea,
+            complexity: currentPart.complexity,
+            warnings: [],
+          }
+        : null),
       cadFileUrl: currentPart.cadFileUrl,
       cadFormat: currentPart.cadFormat,
       notes: currentPart.notes || '',
@@ -150,6 +156,17 @@ export function PartsSpecification({ parts, onPartsChange, quoteSettings, onSett
       volume: cadData.volume, // Use actual mesh volume
       surfaceArea: cadData.surfaceArea,
       complexity: cadData.complexity,
+      cadMetadata: {
+        fileName: cadData.fileName,
+        fileUrl: cadData.url,
+        format: cadData.format,
+        volume: cadData.volume,
+        surfaceArea: cadData.surfaceArea,
+        complexity: cadData.complexity,
+        vertexCount: cadData.vertexCount,
+        faceCount: cadData.faceCount,
+        warnings: [],
+      },
       cadFileUrl: cadData.url,
       cadFormat: cadData.format,
     }));

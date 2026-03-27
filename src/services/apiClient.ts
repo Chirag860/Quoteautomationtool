@@ -1,4 +1,12 @@
 import axios, { AxiosInstance, AxiosError, InternalAxiosRequestConfig } from 'axios';
+import type {
+    ApiPaginatedResponse,
+    ApiSuccessResponse,
+    CreateQuoteRequest,
+    Quote,
+    QuoteListQuery,
+    UpdateQuoteRequest,
+} from '../types/quote';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
@@ -99,22 +107,18 @@ export const api = {
 
     // Quote endpoints
     quotes: {
-        getAll: (params?: {
-            status?: string;
-            clientId?: string;
-            startDate?: string;
-            endDate?: string;
-            limit?: number;
-            offset?: number;
-        }) => apiClient.get('/quotes', { params }),
+        getAll: (params?: QuoteListQuery) =>
+            apiClient.get<ApiPaginatedResponse<Quote[]>>('/quotes', { params }),
 
-        getById: (id: string) => apiClient.get(`/quotes/${id}`),
+        getById: (id: string) => apiClient.get<ApiSuccessResponse<Quote>>(`/quotes/${id}`),
 
-        create: (data: any) => apiClient.post('/quotes', data),
+        create: (data: CreateQuoteRequest) =>
+            apiClient.post<ApiSuccessResponse<Quote>>('/quotes', data),
 
-        update: (id: string, data: any) => apiClient.put(`/quotes/${id}`, data),
+        update: (id: string, data: UpdateQuoteRequest) =>
+            apiClient.put<ApiSuccessResponse<Quote>>(`/quotes/${id}`, data),
 
-        delete: (id: string) => apiClient.delete(`/quotes/${id}`),
+        delete: (id: string) => apiClient.delete<ApiSuccessResponse<null>>(`/quotes/${id}`),
 
         sendEmail: (id: string, recipientEmail: string) =>
             apiClient.post(`/quotes/${id}/email`, { recipientEmail }),

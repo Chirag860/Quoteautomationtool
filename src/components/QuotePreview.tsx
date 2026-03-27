@@ -2,21 +2,12 @@ import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Button } from './ui/button';
 import { Separator } from './ui/separator';
 import { Download, Printer } from 'lucide-react';
-import { PartSpecification } from '../App';
+import type { PartSpecification, QuoteClientInfo, QuoteSettings } from '../types/quote';
 
 interface QuotePreviewProps {
-  clientInfo: {
-    clientName: string;
-    clientEmail: string;
-    clientCompany: string;
-    clientPhone: string;
-  };
+  clientInfo: QuoteClientInfo;
   parts: PartSpecification[];
-  quoteSettings: {
-    taxRate: number;
-    shippingCost: number;
-    notes: string;
-  };
+  quoteSettings: QuoteSettings;
 }
 
 export function QuotePreview({ clientInfo, parts, quoteSettings }: QuotePreviewProps) {

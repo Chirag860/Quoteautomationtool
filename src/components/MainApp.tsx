@@ -4,51 +4,9 @@ import { QuoteBuilder } from './QuoteBuilder';
 import { QuoteList } from './QuoteList';
 import { QuickStartGuide } from './QuickStartGuide';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
-import { FileText, List, LogOut, User } from 'lucide-react';
+import { FileText, List, LogOut } from 'lucide-react';
 import { api } from '../services/apiClient';
-
-export interface PartSpecification {
-    id: string;
-    partName: string;
-    material: string;
-    quantity: number;
-    dimensions: {
-        length: number;
-        width: number;
-        height: number;
-        unit: string;
-    };
-    finish: string;
-    tolerance: string;
-    method?: string; // Manufacturing method
-    volume?: number; // Actual volume in cm3
-    surfaceArea?: number; // Surface area in cm2
-    complexity?: number; // Complexity score 1-10
-    cadFileUrl?: string; // URL for 3D viewer
-    cadFormat?: string; // Format for 3D viewer
-    notes: string;
-    unitPrice: number;
-    totalPrice: number;
-}
-
-export interface Quote {
-    id: string;
-    quoteNumber: string;
-    clientName: string;
-    clientEmail: string;
-    clientCompany: string;
-    clientPhone: string;
-    parts: PartSpecification[];
-    subtotal: number;
-    taxRate: number;
-    taxAmount: number;
-    shippingCost: number;
-    totalAmount: number;
-    validUntil: string;
-    createdAt: string;
-    status: 'draft' | 'sent' | 'accepted' | 'rejected';
-    notes: string;
-}
+import type { Quote } from '../types/quote';
 
 export const MainApp = () => {
     const [activeTab, setActiveTab] = useState('new-quote');

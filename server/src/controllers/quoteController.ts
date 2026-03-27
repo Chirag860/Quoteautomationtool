@@ -3,7 +3,17 @@ import { query, transaction } from '../config/database';
 import { AuthRequest } from '../middleware/authMiddleware';
 import logger from '../utils/logger';
 import { logAuditEvent } from '../services/auditLogger';
-import { transformQuoteToFrontend, transformPartToFrontend } from '../utils/transformers';
+import { transformQuoteToFrontend } from '../utils/transformers';
+import type {
+    ApiPaginatedResponse,
+    ApiSuccessResponse,
+    CreateQuoteRequestDto,
+    PartCadMetadata,
+    PartSpecification,
+    Quote,
+    QuoteListQuery,
+    UpdateQuoteRequestDto,
+} from '../types/quote';
 
 /**
  * Get all quotes for the organization
@@ -11,7 +21,7 @@ import { transformQuoteToFrontend, transformPartToFrontend } from '../utils/tran
  */
 export const getQuotes = async (req: AuthRequest, res: Response) => {
     try {
-        const { status, clientId, startDate, endDate, limit = 50, offset = 0 } = req.query;
+        const { status, clientId, startDate, endDate, limit = 50, offset = 0 } = req.query as QuoteListQuery;
 
         const conditions: string[] = ['q.organization_id = $1'];
         const params: any[] = [req.user?.organizationId];
@@ -60,7 +70,7 @@ export const getQuotes = async (req: AuthRequest, res: Response) => {
             })
         );
 
-        res.json({
+        const response: ApiPaginatedResponse<Quote[]> = {
             success: true,
             data: quotesWithParts,
             pagination: {
@@ -68,7 +78,9 @@ export const getQuotes = async (req: AuthRequest, res: Response) => {
                 offset: Number(offset),
                 total: quotesResult.rowCount,
             },
-        });
+        };
+
+        res.json(response);
     } catch (error: any) {
         logger.error('Get quotes error', error);
         res.status(500).json({
@@ -105,11 +117,12 @@ export const getQuoteById = async (req: AuthRequest, res: Response) => {
         );
 
         const quote = transformQuoteToFrontend(quoteResult.rows[0], partsResult.rows);
-
-        res.json({
+        const response: ApiSuccessResponse<Quote> = {
             success: true,
             data: quote,
-        });
+        };
+
+        res.json(response);
     } catch (error: any) {
         logger.error('Get quote by ID error', error);
         res.status(500).json({
@@ -139,7 +152,36 @@ export const createQuote = async (req: AuthRequest, res: Response) => {
             totalAmount,
             validUntil,
             notes,
-        } = req.body;
+        } = req.body as CreateQuoteRequestDto;
+
+        const toStoredCadMetadata = (part: PartSpecification): PartCadMetadata | null => {
+            const hasCadData = Boolean(
+                part.cadMetadata ||
+                part.cadFileUrl ||
+                part.cadFormat ||
+                part.volume !== undefined ||
+                part.surfaceArea !== undefined ||
+                part.complexity !== undefined ||
+                part.method
+            );
+
+            if (!hasCadData) {
+                return null;
+            }
+
+            return {
+                ...(part.cadMetadata ?? {}),
+                fileUrl: part.cadMetadata?.fileUrl ?? part.cadFileUrl,
+                format: part.cadMetadata?.format ?? part.cadFormat,
+                volume: part.cadMetadata?.volume ?? part.volume,
+                surfaceArea: part.cadMetadata?.surfaceArea ?? part.surfaceArea,
+                complexity: part.cadMetadata?.complexity ?? part.complexity,
+                metadata: {
+                    ...(part.cadMetadata?.metadata ?? {}),
+                    method: part.method,
+                },
+            };
+        };
 
         const result = await transaction(async (client) => {
             // Create quote
@@ -172,6 +214,7 @@ export const createQuote = async (req: AuthRequest, res: Response) => {
             // Insert parts
             if (parts && parts.length > 0) {
                 for (const part of parts) {
+                    const cadMetadata = toStoredCadMetadata(part);
                     await client.query(
                         `INSERT INTO parts (
               quote_id, part_name, material, quantity, length, width, height, dimension_unit,
@@ -191,7 +234,7 @@ export const createQuote = async (req: AuthRequest, res: Response) => {
                             part.notes || null,
                             part.unitPrice,
                             part.totalPrice,
-                            part.cadMetadata ? JSON.stringify(part.cadMetadata) : null,
+                            cadMetadata ? JSON.stringify(cadMetadata) : null,
                         ]
                     );
                 }
@@ -213,11 +256,18 @@ export const createQuote = async (req: AuthRequest, res: Response) => {
 
         logger.info('Quote created', { quoteId: result.id, quoteNumber });
 
-        res.status(201).json({
+        const partsResult = await query(
+            'SELECT * FROM parts WHERE quote_id = $1 ORDER BY created_at',
+            [result.id]
+        );
+
+        const response: ApiSuccessResponse<Quote> = {
             success: true,
             message: 'Quote created successfully',
-            data: result,
-        });
+            data: transformQuoteToFrontend(result, partsResult.rows),
+        };
+
+        res.status(201).json(response);
     } catch (error: any) {
         logger.error('Create quote error', error);
         res.status(500).json({
@@ -235,7 +285,7 @@ export const createQuote = async (req: AuthRequest, res: Response) => {
 export const updateQuote = async (req: AuthRequest, res: Response) => {
     try {
         const { id } = req.params;
-        const { status, notes, validUntil } = req.body;
+        const { status, notes, validUntil } = req.body as UpdateQuoteRequestDto;
 
         // Verify quote belongs to organization
         const checkResult = await query(
@@ -291,6 +341,11 @@ export const updateQuote = async (req: AuthRequest, res: Response) => {
             params
         );
 
+        const partsResult = await query(
+            'SELECT * FROM parts WHERE quote_id = $1 ORDER BY created_at',
+            [id]
+        );
+
         // Log audit event
         await logAuditEvent({
             userId: req.user?.id,
@@ -303,11 +358,13 @@ export const updateQuote = async (req: AuthRequest, res: Response) => {
             details: { status, notes, validUntil },
         });
 
-        res.json({
+        const response: ApiSuccessResponse<Quote> = {
             success: true,
             message: 'Quote updated successfully',
-            data: result.rows[0],
-        });
+            data: transformQuoteToFrontend(result.rows[0], partsResult.rows),
+        };
+
+        res.json(response);
     } catch (error: any) {
         logger.error('Update quote error', error);
         res.status(500).json({

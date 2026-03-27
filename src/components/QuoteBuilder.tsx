@@ -4,9 +4,9 @@ import { Button } from './ui/button';
 import { ClientInfoForm } from './ClientInfoForm';
 import { PartsSpecification } from './PartsSpecification';
 import { QuotePreview } from './QuotePreview';
-import { Quote, PartSpecification } from '../App';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { toast } from 'sonner';
+import type { PartSpecification, Quote, QuoteClientInfo, QuoteSettings } from '../types/quote';
 
 interface QuoteBuilderProps {
   onSave: (quote: Quote) => void;
@@ -15,14 +15,14 @@ interface QuoteBuilderProps {
 
 export function QuoteBuilder({ onSave, existingQuote }: QuoteBuilderProps) {
   const [step, setStep] = useState(1);
-  const [clientInfo, setClientInfo] = useState({
+  const [clientInfo, setClientInfo] = useState<QuoteClientInfo>({
     clientName: existingQuote?.clientName || '',
     clientEmail: existingQuote?.clientEmail || '',
     clientCompany: existingQuote?.clientCompany || '',
     clientPhone: existingQuote?.clientPhone || '',
   });
   const [parts, setParts] = useState<PartSpecification[]>(existingQuote?.parts || []);
-  const [quoteSettings, setQuoteSettings] = useState({
+  const [quoteSettings, setQuoteSettings] = useState<QuoteSettings>({
     taxRate: existingQuote?.taxRate || 8.5,
     shippingCost: existingQuote?.shippingCost || 0,
     notes: existingQuote?.notes || '',

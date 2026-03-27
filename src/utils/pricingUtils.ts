@@ -2,28 +2,15 @@
  * Pricing Utilities
  * Centralizes all pricing logic for the application
  */
+import type {
+    FinishPricing,
+    ManufacturingMethod,
+    MaterialProperty,
+    PriceBreakdown,
+    PricingConfiguration,
+} from '../types/pricing';
 
-export interface PricingConfiguration {
-    baseRate: number; // Base setup fee
-    hourlyRate: number; // Machine hourly rate
-    laborRate: number; // Labor hourly rate
-    minPrice: number; // Minimum price per part
-    markup: number; // Profit margin (e.g., 0.4 for 40%)
-}
-
-export interface PriceBreakdown {
-    materialCost: number;
-    machiningCost: number;
-    laborCost: number;
-    finishCost: number;
-    setupCost: number;
-    subtotal: number;
-    markupAmount: number;
-    totalPerPart: number;
-    totalPrice: number;
-    quantityDiscount: number;
-    finalTotal: number;
-}
+export type { PriceBreakdown, PricingConfiguration } from '../types/pricing';
 
 export const DEFAULT_PRICING_CONFIG: PricingConfiguration = {
     baseRate: 50,
@@ -34,7 +21,7 @@ export const DEFAULT_PRICING_CONFIG: PricingConfiguration = {
 };
 
 // Material density (g/cm3) and cost ($/cm3)
-export const MATERIAL_PROPERTIES: Record<string, { density: number; costPerCm3: number; machinability: number }> = {
+export const MATERIAL_PROPERTIES: Record<string, MaterialProperty> = {
     'aluminum': { density: 2.7, costPerCm3: 0.15, machinability: 1.0 },
     'steel': { density: 7.85, costPerCm3: 0.12, machinability: 1.8 },
     'stainless-steel': { density: 8.0, costPerCm3: 0.25, machinability: 2.5 },
@@ -46,7 +33,7 @@ export const MATERIAL_PROPERTIES: Record<string, { density: number; costPerCm3: 
     'plastic-nylon': { density: 1.15, costPerCm3: 0.10, machinability: 0.6 },
 };
 
-export const FINISH_PRICING: Record<string, { base: number; perCm2: number }> = {
+export const FINISH_PRICING: Record<string, FinishPricing> = {
     'none': { base: 0, perCm2: 0 },
     'anodized': { base: 10, perCm2: 0.05 },
     'powder-coated': { base: 15, perCm2: 0.08 },
@@ -62,7 +49,7 @@ export const TOLERANCE_MULTIPLIERS: Record<string, number> = {
     'precision': 2.5 // ±0.01mm
 };
 
-export const MANUFACTURING_METHODS: Record<string, { name: string; multiplier: number; setupMultiplier: number }> = {
+export const MANUFACTURING_METHODS: Record<string, ManufacturingMethod> = {
     'cnc-milling': { name: 'CNC Milling', multiplier: 1.5, setupMultiplier: 1.0 },
     'cnc-turning': { name: 'CNC Turning', multiplier: 1.3, setupMultiplier: 1.0 },
     '3d-printing-fdm': { name: '3D Printing (FDM)', multiplier: 0.8, setupMultiplier: 0.2 },
