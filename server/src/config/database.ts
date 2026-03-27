@@ -3,18 +3,33 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
+const databaseUrl = process.env.DATABASE_URL?.trim();
+const isSupabaseConnection =
+    Boolean(databaseUrl?.includes('supabase.co')) ||
+    Boolean(process.env.DB_HOST?.includes('supabase.co'));
+
 // Database connection pool
-const pool = new Pool({
-    host: process.env.DB_HOST || 'localhost',
-    port: parseInt(process.env.DB_PORT || '5432'),
-    database: process.env.DB_NAME || 'quote_automation',
-    user: process.env.DB_USER || 'postgres',
-    password: process.env.DB_PASSWORD,
-    max: 20, // Maximum number of clients in the pool
-    idleTimeoutMillis: 60000, // Increased for Supabase
-    connectionTimeoutMillis: 30000, // Increased from 2000ms for Supabase
-    ssl: process.env.DB_HOST?.includes('supabase.co') ? { rejectUnauthorized: false } : false,
-});
+const pool = new Pool(
+    databaseUrl
+        ? {
+              connectionString: databaseUrl,
+              max: 20,
+              idleTimeoutMillis: 60000,
+              connectionTimeoutMillis: 30000,
+              ssl: isSupabaseConnection ? { rejectUnauthorized: false } : false,
+          }
+        : {
+              host: process.env.DB_HOST || 'localhost',
+              port: parseInt(process.env.DB_PORT || '5432'),
+              database: process.env.DB_NAME || 'quote_automation',
+              user: process.env.DB_USER || 'postgres',
+              password: process.env.DB_PASSWORD,
+              max: 20,
+              idleTimeoutMillis: 60000,
+              connectionTimeoutMillis: 30000,
+              ssl: isSupabaseConnection ? { rejectUnauthorized: false } : false,
+          }
+);
 
 // Test database connection
 pool.on('connect', () => {
